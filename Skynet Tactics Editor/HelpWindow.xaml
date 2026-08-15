@@ -1,0 +1,77 @@
+<Window x:Class="Skynet_Tactics_Editor.HelpWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Skynet Tactics Editor — Help"
+        Icon="Assets/app-icon.ico"
+        Width="820"
+        Height="720"
+        MinWidth="620"
+        MinHeight="480"
+        WindowStartupLocation="CenterOwner"
+        Background="#171A1F"
+        Foreground="#EEEDE8"
+        FontFamily="Segoe UI">
+    <Window.Resources>
+        <Style TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="Heading" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,22,0,7" />
+            <Setter Property="Foreground" Value="#E8B94B" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </Window.Resources>
+
+    <DockPanel>
+        <Border DockPanel.Dock="Top"
+                Padding="24,17"
+                Background="#12161B"
+                BorderBrush="#343A43"
+                BorderThickness="0,0,0,1">
+            <StackPanel>
+                <TextBlock Foreground="#E8B94B" FontSize="11" FontWeight="Bold" Text="SKYNET WORKSHOP" />
+                <TextBlock Margin="0,3,0,0" FontSize="26" FontWeight="SemiBold" Text="Tactics Builder Help" />
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="28,8,34,30">
+                <TextBlock Style="{StaticResource Heading}" Text="Mouse and keyboard" />
+                <TextBlock Text="Drag with either mouse button to pan. The item under the pointer receives a yellow outline. Ctrl + click selects it; Ctrl + drag selects and moves it, while further Ctrl-clicks build a group. Shift + left drag draws an area selection and Ctrl + Shift adds that area. One selected item can be rotated with the wheel over it, Ctrl + wheel, Q/E, or the Position nudge buttons. Group rotation is disabled. The wheel zooms elsewhere. Delete removes the complete selection. Ctrl+Z and Ctrl+Y undo and redo. Escape stops placement or clears the selection. Ctrl+C copies the complete selection. Ctrl+V places one copied item at a chosen position, or creates a selected copy of a group one grid step away." />
+
+                <TextBlock Style="{StaticResource Heading}" Text="Building" />
+                <TextBlock Text="Search or filter the catalog on the left, then drag an item into the map. Objects preserve the actual grid origin used by their source definition, so a moved piece can be returned to its exact original cell. Structural nudge buttons move one complete grid cell. Placement uses the real floor under the pointer; dropping over a hole uses the nearest floor instead of the current Visible height. Use Fit map and the two rotation buttons to inspect the level from four genuine isometric directions; this changes only the editing view, not the mission." />
+
+                <TextBlock Style="{StaticResource Heading}" Text="Characters and inventory" />
+                <TextBlock Text="Ctrl-click a character. The right panel shows resolved game name, statistics, equipment, inventory, behavior and script references. Selecting a vehicle also shows its real driver, gunner and passenger links. Linked occupants are represented by the vehicle and are not drawn a second time on the map. The Add item window reads the complete installed .ent item library, including extracted or modified definitions, rather than only items already present in the mission. Items can be added, removed and assigned a ValueBase price in caps. Names and descriptions come from the localization files installed with Fallout Tactics." />
+
+                <TextBlock Style="{StaticResource Heading}" Text="Character .ent definitions" />
+                <TextBlock Text="For a character whose referenced .ent file is present in the extracted game data, choose Edit .ent definition. The definition editor exposes real text, integer, number and Boolean ESH values, including nested attributes and skills. Save definition as always creates a separate copy, preserves unknown binary blocks byte-for-byte and parses the result again before reporting success." />
+
+                <TextBlock Style="{StaticResource Heading}" Text="Entry, exits and layers" />
+                <TextBlock Text="Entry and exit fields overlays the real spawn entry and tile exit flags stored in the mission. Ctrl-click a cyan entry marker and Ctrl-drag it to move the spawn. Ctrl-click any green exit cell to select its complete connected field, then Ctrl-drag it to a matching floor area or use Position nudge. Moving or deleting an exit field changes only exit flags; it never moves or deletes the visible floor tiles. Technical spawns and navigation guides is a separate layer. Visible height opens the scene floor by floor; Restore game view returns to the mission's recommended gameplay height." />
+
+                <TextBlock Style="{StaticResource Heading}" Text="Doors, gates and terminals" />
+                <TextBlock Text="A lock panel appears for supported entities. Door classes use Lockpick and ScienceSwitch entities use Science; the game determines the skill from the entity class. Script-only gates and terminals do not contain lock fields, and the editor reports that instead of writing invented data." />
+
+                <TextBlock Style="{StaticResource Heading}" Text="Safe saving" />
+                <TextBlock Text="Save a copy creates a new .mis file and immediately opens it again to verify its header, compressed stream and parsed structures. Keep the original mission. Unknown blocks are preserved, but test edited copies in Fallout Tactics before distributing a campaign." />
+
+                <TextBlock Style="{StaticResource Heading}" Text="Project and documentation" />
+                <TextBlock>
+                    <Run Text="Created by Skynet. Project home: " />
+                    <Hyperlink NavigateUri="https://fallout.czech-games.net/"
+                               RequestNavigate="Website_RequestNavigate">fallout.czech-games.net</Hyperlink>
+                    <LineBreak />
+                    <Run Text="Detailed English and Czech guides are included in the docs folder beside the application source." />
+                </TextBlock>
+
+                <TextBlock Margin="0,22,0,0"
+                           Foreground="#9298A1"
+                           FontSize="11"
+                           Text="Fallout and Fallout Tactics are trademarks of their respective owners. This independent editor is not affiliated with or endorsed by them." />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

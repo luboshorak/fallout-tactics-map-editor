@@ -1,0 +1,36 @@
+Skynet Tactics Editor Permissive Attribution License 1.0
+
+Copyright (c) 2026 Skynet
+Project home: https://fallout.czech-games.net/
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to use,
+copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the
+Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+1. The above copyright notice and this license notice must be included in all
+   copies or substantial portions of the Software.
+
+2. Source distributions, binary distributions, and modified versions must
+   retain a reasonably visible attribution to the original author "Skynet" and
+   a working link to https://fallout.czech-games.net/ in their documentation,
+   About/Help screen, or another location normally used for project credits.
+   The attribution and link may be accompanied by additional contributors and
+   links, but may not be removed or obscured.
+
+3. Modified versions must not misrepresent themselves as the unmodified
+   original release or imply endorsement by Skynet.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+This license applies only to the editor's original source code and
+documentation. It grants no rights to Fallout, Fallout Tactics, game data,
+artwork, audio, names, or trademarks, which remain the property of their
+respective owners.

@@ -1,0 +1,767 @@
+<Window x:Class="Skynet_Tactics_Editor.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Skynet_Tactics_Editor"
+        Title="Skynet Tactics Editor"
+        Icon="Assets/app-icon.ico"
+        Height="860"
+        Width="1660"
+        MinHeight="660"
+        MinWidth="1180"
+        Background="#121418"
+        Foreground="#F1F0EA"
+        FontFamily="Segoe UI"
+        Closing="Window_Closing"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <Window.Resources>
+        <SolidColorBrush x:Key="AccentBrush" Color="#E8B94B" />
+        <SolidColorBrush x:Key="MutedBrush" Color="#9DA2A8" />
+        <SolidColorBrush x:Key="PanelBrush" Color="#1C1F24" />
+        <SolidColorBrush x:Key="CardBrush" Color="#25292F" />
+        <SolidColorBrush x:Key="LineBrush" Color="#363B43" />
+
+        <Style TargetType="Button">
+            <Setter Property="Foreground" Value="#F3F1EA" />
+            <Setter Property="Background" Value="#2A2E35" />
+            <Setter Property="BorderBrush" Value="#444A53" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="13,7" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder"
+                                Padding="{TemplateBinding Padding}"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#373C44" />
+                                <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="#68717D" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#202329" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.38" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#B98118" />
+            <Setter Property="BorderBrush" Value="#E8B94B" />
+            <Setter Property="Foreground" Value="#17140D" />
+        </Style>
+
+        <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Foreground" Value="#FFB6A9" />
+            <Setter Property="Background" Value="#3A2424" />
+            <Setter Property="BorderBrush" Value="#6F3A35" />
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Foreground" Value="#F1F0EA" />
+            <Setter Property="Background" Value="#14171B" />
+            <Setter Property="BorderBrush" Value="#3B4149" />
+            <Setter Property="CaretBrush" Value="#E8B94B" />
+            <Setter Property="Padding" Value="10,7" />
+        </Style>
+
+        <Style TargetType="ComboBox">
+            <Setter Property="Foreground" Value="#EDECE6" />
+            <Setter Property="Background" Value="#292D33" />
+            <Setter Property="BorderBrush" Value="#444A53" />
+            <Setter Property="Padding" Value="8,5" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton Focusable="False"
+                                          ClickMode="Press"
+                                          IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border Background="#292D33"
+                                                BorderBrush="#444A53"
+                                                BorderThickness="1"
+                                                CornerRadius="5">
+                                            <Grid>
+                                                <ContentPresenter Margin="10,0,34,0"
+                                                                  HorizontalAlignment="Left"
+                                                                  VerticalAlignment="Center"
+                                                                  Content="{Binding SelectionBoxItem, RelativeSource={RelativeSource AncestorType=ComboBox}}"
+                                                                  TextElement.Foreground="#EDECE6" />
+                                                <TextBlock Margin="0,0,11,1"
+                                                           HorizontalAlignment="Right"
+                                                           VerticalAlignment="Center"
+                                                           Foreground="#D2A94A"
+                                                           FontSize="11"
+                                                           Text="▼" />
+                                            </Grid>
+                                        </Border>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <Popup x:Name="PART_Popup"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   Placement="Bottom"
+                                   PopupAnimation="Fade">
+                                <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                        MaxHeight="360"
+                                        Padding="4"
+                                        Background="#24282E"
+                                        BorderBrush="#505761"
+                                        BorderThickness="1"
+                                        CornerRadius="5">
+                                    <ScrollViewer CanContentScroll="True">
+                                        <ItemsPresenter />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="#EDECE6" />
+            <Setter Property="Padding" Value="9,6" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="ComboItem" Background="Transparent" CornerRadius="4">
+                            <ContentPresenter Margin="{TemplateBinding Padding}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="ComboItem" Property="Background" Value="#3A3425" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="ComboItem" Property="Background" Value="#4A3C21" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#D7D9DC" />
+            <Setter Property="Margin" Value="0,5" />
+        </Style>
+
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#E8B94B" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+        </Style>
+
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource CardBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="13" />
+        </Style>
+
+        <Style TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Margin" Value="0,0,0,7" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="ItemCard"
+                                Padding="7"
+                                Background="#23272D"
+                                BorderBrush="#343A42"
+                                BorderThickness="1"
+                                CornerRadius="7">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ItemCard" Property="Background" Value="#2C3138" />
+                                <Setter TargetName="ItemCard" Property="BorderBrush" Value="#5A626E" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="ItemCard" Property="Background" Value="#393223" />
+                                <Setter TargetName="ItemCard" Property="BorderBrush" Value="#E8B94B" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel>
+        <Border DockPanel.Dock="Top"
+                Height="68"
+                Padding="14,10"
+                Background="#191C20"
+                BorderBrush="#343941"
+                BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Foreground="#E8B94B"
+                               FontSize="10"
+                               FontWeight="Bold"
+                               Text="SKYNET WORKSHOP" />
+                    <TextBlock Margin="0,1,22,0"
+                               FontSize="19"
+                               FontWeight="SemiBold"
+                               Text="Tactics Builder" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Height="38" Click="OpenMission_Click" Content="Open map" />
+                    <Button x:Name="SaveAsButton"
+                            Margin="7,0,0,0"
+                            Height="38"
+                            Style="{StaticResource AccentButton}"
+                            Click="SaveAs_Click"
+                            Content="Save a copy"
+                            IsEnabled="False" />
+                    <Button x:Name="UndoButton"
+                            Margin="16,0,0,0"
+                            Height="38"
+                            Click="Undo_Click"
+                            Content="↶ Undo"
+                            IsEnabled="False" />
+                    <Button x:Name="RedoButton"
+                            Margin="6,0,0,0"
+                            Height="38"
+                            Click="Redo_Click"
+                            Content="↷ Redo"
+                            IsEnabled="False" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Height="38" Click="FitMap_Click" Content="▣ Fit map" />
+                    <Button Margin="7,0,0,0"
+                            Height="38"
+                            Click="Help_Click"
+                            Content="? Help" />
+                    <Button Margin="7,0,0,0"
+                            Height="38"
+                            Click="RotateLeft_Click"
+                            Content="⟲"
+                            ToolTip="Rotate the editing view left" />
+                    <Button Margin="5,0,0,0"
+                            Height="38"
+                            Click="RotateRight_Click"
+                            Content="⟳"
+                            ToolTip="Rotate the editing view right" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border DockPanel.Dock="Bottom"
+                Height="31"
+                Padding="10,0"
+                Background="#181B20"
+                BorderBrush="#343941"
+                BorderThickness="0,1,0,0">
+            <Grid>
+                <TextBlock x:Name="StatusText"
+                           VerticalAlignment="Center"
+                           Foreground="#B7BBC1"
+                           FontSize="12"
+                           Text="Open a .mis file." />
+                <TextBlock HorizontalAlignment="Right"
+                           VerticalAlignment="Center"
+                           Foreground="#777D86"
+                           FontSize="11"
+                           Text="DRAG: pan  •  CTRL + CLICK/DRAG: select / move  •  SHIFT + DRAG: area select  •  ESC: deselect" />
+            </Grid>
+        </Border>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="330" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="350" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0"
+                    Padding="15"
+                    Background="{StaticResource PanelBrush}"
+                    BorderBrush="#343941"
+                    BorderThickness="0,0,1,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="BUILD" />
+                        <TextBlock Margin="0,3,0,0"
+                                   FontSize="22"
+                                   FontWeight="SemiBold"
+                                   Text="Catalog" />
+                        <TextBlock Margin="0,5,0,0"
+                                   Foreground="{StaticResource MutedBrush}"
+                                   FontSize="12"
+                                   Text="Drag an item straight into the map."
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <TextBox x:Name="CatalogSearchBox"
+                             Grid.Row="1"
+                             Margin="0,14,0,8"
+                             Height="36"
+                             IsEnabled="False"
+                             TextChanged="CatalogFilter_Changed"
+                             ToolTip="Search by name" />
+
+                    <ComboBox x:Name="CatalogCategoryBox"
+                              Grid.Row="2"
+                              Height="36"
+                              IsEnabled="False"
+                              SelectionChanged="CatalogFilter_Changed" />
+
+                    <ListBox x:Name="CatalogList"
+                             Grid.Row="3"
+                             Margin="0,11,0,0"
+                             BorderThickness="0"
+                             Background="Transparent"
+                             IsEnabled="False"
+                             ScrollViewer.CanContentScroll="True"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             SelectionChanged="CatalogList_SelectionChanged"
+                             PreviewMouseLeftButtonDown="CatalogList_PreviewMouseLeftButtonDown"
+                             PreviewMouseMove="CatalogList_PreviewMouseMove"
+                             VirtualizingPanel.IsVirtualizing="True"
+                             VirtualizingPanel.VirtualizationMode="Recycling">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="78" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="70"
+                                            Height="66"
+                                            Padding="4"
+                                            Background="#13161A"
+                                            CornerRadius="5">
+                                        <Image Source="{Binding Thumbnail}" Stretch="Uniform" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1"
+                                                Margin="10,0,3,0"
+                                                VerticalAlignment="Center">
+                                        <TextBlock Foreground="#F3F1EB"
+                                                   FontWeight="SemiBold"
+                                                   Text="{Binding Name}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   ToolTip="{Binding Name}" />
+                                        <TextBlock Margin="0,4,0,0"
+                                                   Foreground="#9DA2A8"
+                                                   FontSize="11"
+                                                   Text="{Binding Category}" />
+                                        <TextBlock Margin="0,3,0,0"
+                                                   Foreground="#D2A94A"
+                                                   FontSize="10"
+                                                   Text="DRAG TO BUILD" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <Border Grid.Row="4"
+                            Margin="0,9,0,0"
+                            Padding="9"
+                            Background="#171A1F"
+                            CornerRadius="6">
+                        <TextBlock x:Name="CatalogHintText"
+                                   Foreground="#9DA2A8"
+                                   FontSize="11"
+                                   Text="Open a map to browse floors, walls, objects and characters."
+                                   TextWrapping="Wrap" />
+                    </Border>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Column="1" Background="#17191D">
+                <local:MapViewport x:Name="Viewport"
+                                   AllowDrop="True"
+                                   SelectionChanged="Viewport_SelectionChanged"
+                                   MapModified="Viewport_MapModified"
+                                   EditStarted="Viewport_EditStarted"
+                                   EditCompleted="Viewport_EditCompleted"
+                                   PlacementRequested="Viewport_PlacementRequested"
+                                   EntityPlacementRequested="Viewport_EntityPlacementRequested"
+                                   PlacementCancelled="Viewport_PlacementCancelled"
+                                   RotationUnavailable="Viewport_RotationUnavailable"
+                                   DragEnter="Viewport_DragEnter"
+                                   DragOver="Viewport_DragOver"
+                                   DragLeave="Viewport_DragLeave"
+                                   Drop="Viewport_Drop" />
+
+                <Border Margin="14"
+                        Padding="10,7"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Background="#D91A1D21"
+                        BorderBrush="#4B515B"
+                        BorderThickness="1"
+                        CornerRadius="7"
+                        IsHitTestVisible="False">
+                    <TextBlock Foreground="#D5D8DC"
+                               FontSize="11"
+                               Text="Drag: pan  •  Ctrl + click/drag: select or move  •  Shift + drag: area select  •  Esc: deselect" />
+                </Border>
+            </Grid>
+
+            <Border Grid.Column="2"
+                    Background="{StaticResource PanelBrush}"
+                    BorderBrush="#343941"
+                    BorderThickness="1,0,0,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="16">
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="SELECTION" />
+                        <TextBlock Margin="0,3,0,0"
+                                   FontSize="22"
+                                   FontWeight="SemiBold"
+                                   Text="What you're holding" />
+
+                        <Border Margin="0,13,0,0" Style="{StaticResource Card}">
+                            <TextBlock x:Name="SelectionText"
+                                       Foreground="#D8DADD"
+                                       Text="Hold Ctrl and click an item, or Shift-drag an area."
+                                       TextWrapping="Wrap" />
+                        </Border>
+
+                        <StackPanel x:Name="CharacterPanel" Visibility="Collapsed">
+                            <Border Margin="0,10,0,0" Style="{StaticResource Card}">
+                                <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="86" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="74"
+                                            Height="92"
+                                            Padding="4"
+                                            Background="#111418"
+                                            CornerRadius="6">
+                                        <Image x:Name="SelectedEntityImage" Stretch="Uniform" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="10,1,0,0">
+                                        <TextBlock x:Name="EntityKindText"
+                                                   Style="{StaticResource SectionTitle}"
+                                                   Text="CHARACTER" />
+                                        <TextBlock x:Name="CharacterStatsText"
+                                                   Margin="0,5,0,0"
+                                                   Foreground="#E5E5E1"
+                                                   TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+                                    <TextBlock x:Name="EntityNameLabel"
+                                               Margin="0,12,0,4"
+                                               Style="{StaticResource SectionTitle}"
+                                               Text="CHARACTER NAME" />
+                                    <TextBlock x:Name="CharacterNameText"
+                                               FontSize="18"
+                                               FontWeight="SemiBold"
+                                               Foreground="#F1EDE4"
+                                               Text="—" />
+                                    <TextBlock x:Name="CharacterDescriptionText"
+                                               Margin="0,5,0,0"
+                                               Foreground="#AEB3BA"
+                                               FontSize="11"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border x:Name="VehicleCrewPanel"
+                                    Margin="0,8,0,0"
+                                    Style="{StaticResource Card}"
+                                    Visibility="Collapsed">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource SectionTitle}" Text="VEHICLE CREW" />
+                                    <TextBlock x:Name="VehicleCrewText"
+                                               Margin="0,7,0,0"
+                                               Foreground="#D8DADD"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Margin="0,8,0,0" Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource SectionTitle}" Text="EQUIPMENT &amp; INVENTORY" />
+                                     <TextBlock x:Name="EquipmentText"
+                                               Margin="0,7,0,0"
+                                               Foreground="#D8DADD"
+                                               TextWrapping="Wrap" />
+                                     <ListBox x:Name="InventoryListBox"
+                                              Margin="0,9,0,0"
+                                              MaxHeight="230"
+                                             Background="#171A1F"
+                                             BorderBrush="#3B414A"
+                                             SelectionChanged="InventoryListBox_SelectionChanged">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="4,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="50" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Width="44" Height="44" Padding="3" Background="#101317" CornerRadius="4">
+                                                        <Image Source="{Binding Thumbnail}" Stretch="Uniform" />
+                                                    </Border>
+                                                    <StackPanel Grid.Column="1" Margin="7,0,0,0" VerticalAlignment="Center">
+                                                        <TextBlock Foreground="#E5E5E1"
+                                                                   FontWeight="SemiBold"
+                                                                   Text="{Binding ItemName}"
+                                                                   TextTrimming="CharacterEllipsis"
+                                                                   ToolTip="{Binding ItemName}" />
+                                                        <TextBlock Margin="0,2,0,0"
+                                                                   Foreground="#D2A94A"
+                                                                   FontSize="10"
+                                                                   Text="{Binding Summary}" />
+                                                    </StackPanel>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                     </ListBox>
+                                    <TextBlock x:Name="InventorySelectionDescription"
+                                               Margin="0,7,0,0"
+                                               Foreground="#AEB3BA"
+                                               FontSize="11"
+                                               TextWrapping="Wrap" />
+                                    <Grid Margin="0,7,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="86" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="InventoryPriceBox"
+                                                 Height="32"
+                                                 IsEnabled="False"
+                                                 VerticalContentAlignment="Center"
+                                                 ToolTip="The actual ValueBase stored in the mission" />
+                                        <Button x:Name="ApplyInventoryPriceButton"
+                                                Grid.Column="1"
+                                                Margin="7,0,0,0"
+                                                Click="ApplyInventoryPrice_Click"
+                                                Content="Save price"
+                                                IsEnabled="False" />
+                                    </Grid>
+                                    <Grid Margin="0,7,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Button x:Name="AddInventoryItemButton"
+                                                Margin="0,0,4,0"
+                                                Click="AddInventoryItem_Click"
+                                                Content="＋ Add item" />
+                                        <Button x:Name="RemoveInventoryItemButton"
+                                                Grid.Column="1"
+                                                Margin="4,0,0,0"
+                                                HorizontalAlignment="Stretch"
+                                                Click="RemoveInventoryItem_Click"
+                                                Content="Remove"
+                                                IsEnabled="False" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Margin="0,8,0,0" Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource SectionTitle}" Text="BEHAVIOR, SPEECH &amp; SCRIPTS" />
+                                    <TextBlock x:Name="CharacterBehaviorText"
+                                               Margin="0,7,0,0"
+                                               Foreground="#D8DADD"
+                                               TextWrapping="Wrap" />
+                                    <Button x:Name="EditEntityDefinitionButton"
+                                            Margin="0,10,0,0"
+                                            Click="EditEntityDefinition_Click"
+                                            Content="Edit .ent definition…"
+                                            IsEnabled="False"
+                                            ToolTip="Open the selected character's source definition and save a safe edited copy" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <Border x:Name="InteractionPanel"
+                                Margin="0,10,0,0"
+                                Style="{StaticResource Card}"
+                                Visibility="Collapsed">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="LOCK &amp; TERMINAL" />
+                                <TextBlock x:Name="InteractionInfoText"
+                                           Margin="0,7,0,4"
+                                           Foreground="#D8DADD"
+                                           TextWrapping="Wrap" />
+                                <CheckBox x:Name="LockableCheckBox"
+                                          Content="Can be lockpicked" />
+                                <CheckBox x:Name="LockedCheckBox"
+                                          Content="Starts locked" />
+                                <CheckBox x:Name="SensorOpenCheckBox"
+                                          Content="Opens automatically by sensor" />
+                                <TextBlock x:Name="InteractionDifficultyLabel"
+                                           Margin="0,9,0,4"
+                                           Foreground="#AEB3BA"
+                                           Text="Difficulty" />
+                                <TextBox x:Name="InteractionDifficultyBox"
+                                         Height="34"
+                                         VerticalContentAlignment="Center" />
+                                <Button x:Name="ApplyInteractionButton"
+                                        Margin="0,9,0,0"
+                                        Click="ApplyInteractionSettings_Click"
+                                        Content="Apply interaction settings" />
+                            </StackPanel>
+                        </Border>
+
+                        <Button x:Name="DeleteButton"
+                                Margin="0,10,0,0"
+                                HorizontalAlignment="Stretch"
+                                Style="{StaticResource DangerButton}"
+                                Click="Delete_Click"
+                                Content="Delete selected item  (Delete)"
+                                IsEnabled="False" />
+
+                        <TextBlock Margin="0,22,0,0" Style="{StaticResource SectionTitle}" Text="FLOOR &amp; LAYERS" />
+                        <Border Margin="0,7,0,0" Style="{StaticResource Card}">
+                            <StackPanel>
+                                <DockPanel>
+                                    <TextBlock VerticalAlignment="Center" Text="Visible height" />
+                                    <TextBlock x:Name="HeightValueText"
+                                               DockPanel.Dock="Right"
+                                               Margin="10,0,0,0"
+                                               Foreground="#E8B94B"
+                                               FontWeight="Bold"
+                                               Text="—" />
+                                </DockPanel>
+                                <Slider x:Name="HeightSlider"
+                                        Margin="0,7,0,7"
+                                        IsEnabled="False"
+                                        IsSnapToTickEnabled="True"
+                                        TickFrequency="1"
+                                        ValueChanged="HeightSlider_ValueChanged" />
+                                <Button Margin="0,2,0,7"
+                                        Padding="8,5"
+                                        Click="GameView_Click"
+                                        Content="Restore game view"
+                                        ToolTip="Show the normal gameplay layers and restore the recommended map height" />
+                                <CheckBox x:Name="ShowActorsCheckBox"
+                                          IsChecked="True"
+                                          Checked="EntityLayer_Changed"
+                                          Unchecked="EntityLayer_Changed"
+                                          Content="Characters and vehicles" />
+                                <CheckBox x:Name="ShowEntitiesCheckBox"
+                                          IsChecked="True"
+                                          Checked="EntityLayer_Changed"
+                                          Unchecked="EntityLayer_Changed"
+                                          Content="Interactive objects and items" />
+                                <CheckBox x:Name="ShowGuidesCheckBox"
+                                          IsChecked="False"
+                                          Checked="EntityLayer_Changed"
+                                          Unchecked="EntityLayer_Changed"
+                                          Content="Technical spawns and navigation guides" />
+                                <CheckBox x:Name="ShowMapFieldsCheckBox"
+                                          IsChecked="True"
+                                          Checked="MapFields_Changed"
+                                          Unchecked="MapFields_Changed"
+                                          Content="Entry and exit fields" />
+                                <TextBlock Margin="22,3,0,0"
+                                           Foreground="#8F959E"
+                                           FontSize="10"
+                                           Text="Ctrl-click a cyan entry or green exit field to move it."
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Margin="0,18,0,0" Style="{StaticResource SectionTitle}" Text="POSITION NUDGE" />
+                        <Border Margin="0,7,0,0" Style="{StaticResource Card}">
+                            <StackPanel>
+                                <Grid HorizontalAlignment="Center">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="42" />
+                                        <RowDefinition Height="42" />
+                                        <RowDefinition Height="42" />
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="48" />
+                                        <ColumnDefinition Width="48" />
+                                        <ColumnDefinition Width="48" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button x:Name="MoveZMinusButton" Grid.Row="0" Grid.Column="1" Margin="3" Padding="0" Click="MoveZMinus_Click" Content="Z−" IsEnabled="False" />
+                                    <Button x:Name="MoveXMinusButton" Grid.Row="1" Grid.Column="0" Margin="3" Padding="0" Click="MoveXMinus_Click" Content="X−" IsEnabled="False" />
+                                    <Button x:Name="MoveXPlusButton" Grid.Row="1" Grid.Column="2" Margin="3" Padding="0" Click="MoveXPlus_Click" Content="X+" IsEnabled="False" />
+                                    <Button x:Name="MoveZPlusButton" Grid.Row="2" Grid.Column="1" Margin="3" Padding="0" Click="MoveZPlus_Click" Content="Z+" IsEnabled="False" />
+                                </Grid>
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button x:Name="RotateSelectionLeftButton"
+                                            Margin="0,0,4,0"
+                                            Click="RotateSelectionLeft_Click"
+                                            Content="⟲ Rotate"
+                                            IsEnabled="False" />
+                                    <Button x:Name="RotateSelectionRightButton"
+                                            Grid.Column="1"
+                                            Margin="4,0,0,0"
+                                            Click="RotateSelectionRight_Click"
+                                            Content="Rotate ⟳"
+                                            IsEnabled="False" />
+                                </Grid>
+                                <TextBlock Margin="0,7,0,0"
+                                           HorizontalAlignment="Center"
+                                           Foreground="#8F959E"
+                                           FontSize="10"
+                                           Text="Q / E rotates one selected item" />
+                            </StackPanel>
+                        </Border>
+
+                        <Expander Margin="0,16,0,10"
+                                  Foreground="#B9BDC3"
+                                  Header="Technical information">
+                            <Border Margin="0,8,0,0" Style="{StaticResource Card}">
+                                <TextBlock x:Name="MapInfoText"
+                                           Foreground="#AEB2B8"
+                                           FontFamily="Consolas"
+                                           FontSize="11"
+                                           Text="—"
+                                           TextWrapping="Wrap" />
+                            </Border>
+                        </Expander>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="FTFormats/FTFormats.csproj" />
+  <Project Path="Skynet Tactics Editor/Skynet Tactics Editor.csproj" />
+</Solution>

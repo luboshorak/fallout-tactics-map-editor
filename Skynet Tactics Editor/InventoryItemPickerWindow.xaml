@@ -1,0 +1,250 @@
+<Window x:Class="Skynet_Tactics_Editor.InventoryItemPickerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Add inventory item"
+        Icon="Assets/app-icon.ico"
+        Width="920"
+        Height="650"
+        MinWidth="760"
+        MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        Background="#171A1F"
+        Foreground="#F2F0EA">
+    <Window.Resources>
+        <SolidColorBrush x:Key="Gold" Color="#D39A18" />
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="15,9" />
+            <Setter Property="Background" Value="#292E36" />
+            <Setter Property="Foreground" Value="#F2F0EA" />
+            <Setter Property="BorderBrush" Value="#424953" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#111419" />
+            <Setter Property="Foreground" Value="#F2F0EA" />
+            <Setter Property="BorderBrush" Value="#3C424B" />
+            <Setter Property="Padding" Value="9,6" />
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Background" Value="#242930" />
+            <Setter Property="Foreground" Value="#F2F0EA" />
+            <Setter Property="BorderBrush" Value="#424953" />
+            <Setter Property="Padding" Value="7,5" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton Focusable="False"
+                                          ClickMode="Press"
+                                          IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border Background="#242930"
+                                                BorderBrush="#424953"
+                                                BorderThickness="1">
+                                            <Grid>
+                                                <ContentPresenter Margin="10,0,34,0"
+                                                                  HorizontalAlignment="Left"
+                                                                  VerticalAlignment="Center"
+                                                                  Content="{Binding SelectionBoxItem, RelativeSource={RelativeSource AncestorType=ComboBox}}"
+                                                                  TextElement.Foreground="#F2F0EA" />
+                                                <TextBlock Margin="0,0,11,1"
+                                                           HorizontalAlignment="Right"
+                                                           VerticalAlignment="Center"
+                                                           Foreground="#D5A128"
+                                                           Text="▼" />
+                                            </Grid>
+                                        </Border>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <Popup x:Name="PART_Popup"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   Placement="Bottom">
+                                <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                        MaxHeight="360"
+                                        Padding="4"
+                                        Background="#242930"
+                                        BorderBrush="#555D68"
+                                        BorderThickness="1">
+                                    <ScrollViewer CanContentScroll="True">
+                                        <ItemsPresenter />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="#F2F0EA" />
+            <Setter Property="Background" Value="#242930" />
+            <Setter Property="Padding" Value="9,6" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="ItemBorder" Background="{TemplateBinding Background}">
+                            <ContentPresenter Margin="{TemplateBinding Padding}"
+                                              TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="#3A3425" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="#4A3C21" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="82" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="66" />
+        </Grid.RowDefinitions>
+
+        <Border Padding="22,14" Background="#12161B" BorderBrush="#343A43" BorderThickness="0,0,0,1">
+            <StackPanel>
+                <TextBlock Foreground="#D5A128" FontSize="11" FontWeight="Bold" Text="CHARACTER INVENTORY" />
+                <TextBlock Margin="0,3,0,0" FontSize="24" FontWeight="SemiBold" Text="Choose an item for the backpack" />
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="20,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="320" />
+            </Grid.ColumnDefinitions>
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="42" />
+                    <RowDefinition Height="42" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <TextBox x:Name="SearchBox"
+                         VerticalContentAlignment="Center"
+                         TextChanged="Filter_Changed"
+                         ToolTip="Search by name or description" />
+                <ComboBox x:Name="CategoryBox"
+                          Grid.Row="1"
+                          Margin="0,7,0,0"
+                          SelectionChanged="Filter_Changed" />
+                <ListBox x:Name="ItemsList"
+                         Grid.Row="2"
+                         Margin="0,12,0,0"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         SelectionChanged="ItemsList_SelectionChanged"
+                         MouseDoubleClick="ItemsList_MouseDoubleClick">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="0,0,4,8"
+                                    Padding="9"
+                                    Background="#232830"
+                                    BorderBrush="#343B45"
+                                    BorderThickness="1"
+                                    CornerRadius="7">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="76" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="78" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="68" Height="62" Padding="4" Background="#111419" CornerRadius="5">
+                                        <Image Source="{Binding Thumbnail}" Stretch="Uniform" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="9,1,8,0">
+                                        <TextBlock FontWeight="SemiBold"
+                                                   FontSize="14"
+                                                   Text="{Binding Name}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Margin="0,4,0,0"
+                                                   Foreground="#AAB0B8"
+                                                   FontSize="11"
+                                                   Text="{Binding Category}" />
+                                        <TextBlock Margin="0,3,0,0"
+                                                   Foreground="#8F969F"
+                                                   FontSize="11"
+                                                   Text="{Binding Description}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                        <TextBlock HorizontalAlignment="Right"
+                                                   Foreground="#DDB34E"
+                                                   FontWeight="Bold"
+                                                   Text="{Binding Price, StringFormat={}{0:N0} caps}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+
+            <Border Grid.Column="1"
+                    Margin="16,0,0,0"
+                    Padding="16"
+                    Background="#22272E"
+                    BorderBrush="#3A414B"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                <StackPanel>
+                    <TextBlock Foreground="#D5A128" FontSize="11" FontWeight="Bold" Text="SELECTED ITEM" />
+                    <Border Width="190" Height="170" Margin="0,14,0,0" Padding="10" Background="#111419" CornerRadius="7">
+                        <Image x:Name="PreviewImage" Stretch="Uniform" />
+                    </Border>
+                    <TextBlock x:Name="PreviewName"
+                               Margin="0,14,0,0"
+                               FontSize="20"
+                               FontWeight="SemiBold"
+                               Text="Choose an item" />
+                    <TextBlock x:Name="PreviewDescription"
+                               Margin="0,8,0,0"
+                               MinHeight="74"
+                               Foreground="#B7BCC3"
+                               TextWrapping="Wrap" />
+                    <TextBlock Margin="0,15,0,4"
+                               Foreground="#D5A128"
+                               FontSize="11"
+                               FontWeight="Bold"
+                               Text="PRICE PER ITEM" />
+                    <TextBox x:Name="PriceBox" Height="35" VerticalContentAlignment="Center" />
+                    <TextBlock Margin="0,7,0,0"
+                               Foreground="#8F969F"
+                               FontSize="11"
+                               Text="This value is saved as the item's actual ValueBase."
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="2" Padding="20,11" Background="#12161B" BorderBrush="#343A43" BorderThickness="0,1,0,0">
+            <DockPanel>
+                <TextBlock x:Name="CountText"
+                           VerticalAlignment="Center"
+                           Foreground="#969DA6" />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Width="105" Margin="0,0,8,0" Click="Cancel_Click" Content="Cancel" />
+                    <Button x:Name="AddButton"
+                            Width="180"
+                            Background="#B77D08"
+                            BorderBrush="#D39A18"
+                            Click="Add_Click"
+                            Content="Add to backpack"
+                            IsEnabled="False" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
